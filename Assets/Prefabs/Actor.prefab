@@ -41,7 +41,7 @@ GameObject:
   - component: {fileID: 114621012811450108}
   m_Layer: 0
   m_Name: Actor
-  m_TagString: Untagged
+  m_TagString: Actor
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -228,10 +228,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Manager: {fileID: 0}
-  target: {fileID: 0}
-  MaxSpeed: 1
+  Target: {fileID: 0}
+  Speed: 1
   Acceleration: 1
-  Height: 0.5
+  DirectionVector: {x: 0, y: 0, z: 0}
 --- !u!136 &136236732821706428
 CapsuleCollider:
   m_ObjectHideFlags: 1

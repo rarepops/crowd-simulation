@@ -2,12 +2,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[SelectionBase]
 public class Tile : MonoBehaviour
 {
+    [HideInInspector]
     public GridManager Manager;
     public int xPos;
     public int zPos;
 
+    [SerializeField]
     private bool m_Obstacle;
     public bool Obstacle
     {
@@ -22,12 +25,21 @@ public class Tile : MonoBehaviour
         }
     }
 
+    [HideInInspector]
+    public bool Computing;
+    [HideInInspector]
     public bool Computed;
-    public int[][] DistanceField;
-    public Vector3[][] VectorField;
-    public int maxDistance;
+    [HideInInspector]
+    public int[] DistanceField;
+    [HideInInspector]
+    public Vector3[] VectorField;
+    [HideInInspector]
+    public int MaxDistance;
+    [HideInInspector]
     public GameObject ObstacleReference;
     public Tile[] Neighbors = new Tile[4];
+
+    [Space(20),Header("Debug")]
     public TileGizmo GizmoType;
 
     private void Awake()
@@ -40,9 +52,28 @@ public class Tile : MonoBehaviour
         ObstacleReference.SetActive(Obstacle);
     }
 
-    private void OnValidate()
+    public void ComputeTile()
     {
-        ObstacleReference.SetActive(Obstacle);
+        if (!Computed || !Computing)
+        {
+            Computing = true;
+            Manager.ComputeFields(this);
+            Computed = true;
+        }
+    }
+
+    public void ResetTileFields()
+    {
+        Computing = false;
+        Computed = false;
+        DistanceField = null;
+        VectorField = null;
+    }
+
+    public void ToggleBlock()
+    {
+        ResetTileFields();
+        Obstacle = !Obstacle;
     }
 
     public void OnDrawGizmosSelected()
@@ -52,7 +83,7 @@ public class Tile : MonoBehaviour
             var scale = Manager.Scale;
             Vector3 heightCubeVector = new Vector3(0, scale / 2, 0);
             Vector3 planeVector = new Vector3(scale, 0.001f, scale);
-            float distanceHeightIncrement = 1.0f / maxDistance;
+            float distanceHeightIncrement = 1.0f / MaxDistance;
             Vector3 distanceHeightIncrementVector = new Vector3(scale, distanceHeightIncrement, scale);
 
             for (int i = 0; i < Manager.Length; ++i)
@@ -60,12 +91,12 @@ public class Tile : MonoBehaviour
                 for (int j = 0; j < Manager.Width; ++j)
                 {
                     var pos = Manager.GetWorldPosition(j, i);
-                    if (Manager.Tiles[i][j].Obstacle)
+                    if (Manager.Tiles[i * Manager.Width + j].Obstacle)
                     {
                         Gizmos.color = Color.black;
                         //Gizmos.DrawCube(pos + heightCubeVector, Vector3.one * scale);
                     }
-                    else if (DistanceField[i][j] == -1)
+                    else if (DistanceField[i * Manager.Width + j] == -1)
                     {
                         if (GizmoType == TileGizmo.DistanceField)
                         {
@@ -73,9 +104,9 @@ public class Tile : MonoBehaviour
                             Gizmos.DrawCube(pos, planeVector);
                         }
                     }
-                    else if (DistanceField[i][j] != 0)
+                    else if (DistanceField[i * Manager.Width + j] != 0)
                     {
-                        var increment = distanceHeightIncrement * DistanceField[i][j];
+                        var increment = distanceHeightIncrement * DistanceField[i * Manager.Width + j];
                         if (GizmoType == TileGizmo.DistanceField)
                         {
                             Gizmos.color = new Color(0, 0.5f - increment / 0.5f, 1 - increment);
@@ -84,7 +115,7 @@ public class Tile : MonoBehaviour
                         else
                         {
                             Gizmos.color = Color.magenta;
-                            Gizmos.DrawLine(pos + heightCubeVector / 10, pos + heightCubeVector / 10 + VectorField[i][j] / 3.5f);
+                            Gizmos.DrawLine(pos + heightCubeVector / 10, pos + heightCubeVector / 10 + VectorField[i * Manager.Width + j] / 3.5f);
                         }
                     }
                 }

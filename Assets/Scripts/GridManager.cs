@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[ExecuteInEditMode]
 public class GridManager : MonoBehaviour
 {
     [Range(1,128)]
@@ -13,63 +14,51 @@ public class GridManager : MonoBehaviour
     public float Scale=1;
     public bool Centered=true;
 
-    public static GridManager s_Instance;
     public GameObject TileModel;
-    public int[][] TileMatrix;
-    public Tile[][] Tiles;
+    public int[] TileMatrix;
+    public Tile[] Tiles;
 
+    public List<Actor> actors=new List<Actor>();
+    [HideInInspector]
     public GameObject TilesContainer;
-
-    void Awake()
-    {
-        if (s_Instance == null)
-        {
-            s_Instance = this;
-        }
-        else
-        {
-            Destroy(this);
-        }
-
-        InitializeTiles();
-
-        ComputeFields(Tiles[3][4]);
-    }
 
     void Update()
     {
-        transform.localScale = Vector3.one * Scale/2;
+        transform.localScale = Vector3.one * Scale / 2;
     }
 
-    void InitializeTiles()
+    public void InitializeTiles()
     {
         if (TilesContainer)
         {
-            Destroy(TilesContainer);
+            DestroyImmediate(TilesContainer);
         }
 
         TilesContainer = new GameObject("Tiles");
         TilesContainer.transform.parent = transform;
 
-        Tiles = new Tile[Length][];
+        Tiles = new Tile[Length * Width];
         for (int i = 0; i < Length; ++i)
         {
-            var tempArray = new Tile[Width];
             for (int j = 0; j < Width; ++j)
             {
-                tempArray[j] = InstantiateTile(j, i);
+                Tiles[i * Width + j] = InstantiateTile(j, i);
             }
-            Tiles[i] = tempArray;
+        }
+
+        for (int i = 0; i < 15; ++i)
+        {
+            Tiles[Random.Range(0, Length * Width)].Obstacle = true;
         }
 
         for (int i = 0; i < Length; ++i)
         {
             for (int j = 0; j < Width; ++j)
             {
-                Tiles[i][j].Neighbors[0] = TryGetTile(j, i + 1);
-                Tiles[i][j].Neighbors[1] = TryGetTile(j + 1, i);
-                Tiles[i][j].Neighbors[2] = TryGetTile(j, i - 1);
-                Tiles[i][j].Neighbors[3] = TryGetTile(j - 1, i);
+                Tiles[i * Width + j].Neighbors[0] = TryGetTile(j, i + 1);
+                Tiles[i * Width + j].Neighbors[1] = TryGetTile(j + 1, i);
+                Tiles[i * Width + j].Neighbors[2] = TryGetTile(j, i - 1);
+                Tiles[i * Width + j].Neighbors[3] = TryGetTile(j - 1, i);
             }
         }
     }
@@ -117,7 +106,7 @@ public class GridManager : MonoBehaviour
     {
         if (IsWithinBounds(i, j))
         {
-            return Tiles[i][j];
+            return Tiles[i * Width + j];
         }
         return null;
     }
@@ -138,6 +127,16 @@ public class GridManager : MonoBehaviour
         return TryGetTile(posX, posZ);
     }
 
+    public Tile GetRandomFreeTile()
+    {
+        Tile tempTile;
+        do
+        {
+            tempTile = TryGetTile(Random.Range(0, Width - 1), Random.Range(0, Length - 1));
+        } while (tempTile.Obstacle);
+        return tempTile;
+    }
+
     public void ComputeFields(Tile tile)
     {
         if (!IsWithinBounds(tile.zPos, tile.xPos) && !tile.Obstacle)
@@ -145,28 +144,17 @@ public class GridManager : MonoBehaviour
             Debug.Log(tile + " is not within bounds!");
         }
 
-        tile.DistanceField = new int[Length][];
-        tile.VectorField = new Vector3[Length][];
-        for (int i = 0; i < Length; ++i)
-        {
-            tile.DistanceField[i] = new int[Width];
-            tile.VectorField[i] = new Vector3[Width];
-
-        }
-
-        for (int i = 0; i < 15; ++i)
-        {
-            Tiles[Random.Range(0, Length)][Random.Range(0, Width)].Obstacle = true;
-        }
+        tile.DistanceField = new int[Length * Width];
+        tile.VectorField = new Vector3[Length * Width];
 
         for (int i = 0; i < Length; ++i)
         {
             for (int j = 0; j < Width; ++j)
             {
-                tile.DistanceField[i][j] = -1;
-                if (Tiles[i][j].Obstacle)
+                tile.DistanceField[i * Width + j] = -1;
+                if (Tiles[i * Width + j].Obstacle)
                 {
-                    tile.DistanceField[i][j] = int.MaxValue;
+                    tile.DistanceField[i * Width + j] = int.MaxValue;
                 }
             }
         }
@@ -177,12 +165,12 @@ public class GridManager : MonoBehaviour
         {
             for (int j = 0; j < Width; ++j)
             {
-                if (!Tiles[i][j].Obstacle)
+                if (tile.DistanceField[i * Width + j] != -1 || tile.DistanceField[i * Width + j] != int.MaxValue)
                 {
-                    var UpNeighbor = Tiles[i][j].Neighbors[(int)Direction.Up];
-                    var RightNeighbor = Tiles[i][j].Neighbors[(int)Direction.Right];
-                    var DownNeighbor = Tiles[i][j].Neighbors[(int)Direction.Down];
-                    var LeftNeighbor = Tiles[i][j].Neighbors[(int)Direction.Left];
+                    var UpNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Up];
+                    var RightNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Right];
+                    var DownNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Down];
+                    var LeftNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Left];
 
                     int distanceUpNeighbor;
                     int distanceRightNeighbor;
@@ -190,29 +178,33 @@ public class GridManager : MonoBehaviour
                     int distanceLeftNeighbor;
 
                     if (!UpNeighbor || UpNeighbor.Obstacle)
-                        distanceUpNeighbor = tile.DistanceField[i][j];
+                        distanceUpNeighbor = tile.DistanceField[i * Width + j];
                     else
-                        distanceUpNeighbor = tile.DistanceField[UpNeighbor.zPos][UpNeighbor.xPos];
+                        distanceUpNeighbor = tile.DistanceField[UpNeighbor.zPos * Width + UpNeighbor.xPos];
 
                     if (!RightNeighbor || RightNeighbor.Obstacle)
-                        distanceRightNeighbor = tile.DistanceField[i][j];
+                        distanceRightNeighbor = tile.DistanceField[i * Width + j];
                     else
-                        distanceRightNeighbor = tile.DistanceField[RightNeighbor.zPos][RightNeighbor.xPos];
+                        distanceRightNeighbor = tile.DistanceField[RightNeighbor.zPos * Width + RightNeighbor.xPos];
 
                     if (!DownNeighbor || DownNeighbor.Obstacle)
-                        distanceDownNeighbor = tile.DistanceField[i][j];
+                        distanceDownNeighbor = tile.DistanceField[i * Width + j];
                     else
-                        distanceDownNeighbor = tile.DistanceField[DownNeighbor.zPos][DownNeighbor.xPos];
+                        distanceDownNeighbor = tile.DistanceField[DownNeighbor.zPos * Width + DownNeighbor.xPos];
 
                     if (!LeftNeighbor || LeftNeighbor.Obstacle)
-                        distanceLeftNeighbor = tile.DistanceField[i][j];
+                        distanceLeftNeighbor = tile.DistanceField[i * Width + j];
                     else
-                        distanceLeftNeighbor = tile.DistanceField[LeftNeighbor.zPos][LeftNeighbor.xPos];
+                        distanceLeftNeighbor = tile.DistanceField[LeftNeighbor.zPos * Width + LeftNeighbor.xPos];
 
                     var HorizontalDelta = distanceLeftNeighbor - distanceRightNeighbor;
-                    var VerticalDelta = -distanceUpNeighbor + distanceDownNeighbor;
+                    var VerticalDelta = distanceDownNeighbor - distanceUpNeighbor;
 
-                    tile.VectorField[i][j] = new Vector3(HorizontalDelta, 0, VerticalDelta);
+                    tile.VectorField[i * Width + j] = new Vector3(HorizontalDelta, 0, VerticalDelta);
+                }
+                else
+                {
+                    tile.VectorField[i * Width + j] = Vector3.zero;
                 }
             }
         }
@@ -228,17 +220,15 @@ public class GridManager : MonoBehaviour
             array += "\r\n";
         }
         //Debug.Log(array);
-
-        tile.Computed = true;
     }
 
     void Brushfire(int x, int z, int distance, Tile tile)
     {
         if (IsWithinBounds(z, x))
         {
-            if (tile.DistanceField[z][x] == -1)
+            if (tile.DistanceField[z * Width + x] == -1)
             {
-                tile.DistanceField[z][x] = distance;
+                tile.DistanceField[z * Width + x] = distance;
                 List<Tile> borderTiles = new List<Tile>(tile.Neighbors);
                 do
                 {
@@ -246,9 +236,9 @@ public class GridManager : MonoBehaviour
                     var newBorderTiles = new List<Tile>(borderTiles.Count * 3);
                     foreach (Tile borderTile in borderTiles)
                     {
-                        if (tile.DistanceField[borderTile.zPos][borderTile.xPos] == -1)
+                        if (borderTile && tile.DistanceField[borderTile.zPos * Width + borderTile.xPos] == -1)
                         {
-                            tile.DistanceField[borderTile.zPos][borderTile.xPos] = distance;
+                            tile.DistanceField[borderTile.zPos * Width + borderTile.xPos] = distance;
                             foreach (Tile borderNeighboringTile in borderTile.Neighbors)
                             {
                                 if (borderNeighboringTile != null && !borderNeighboringTile.Obstacle)
@@ -260,7 +250,7 @@ public class GridManager : MonoBehaviour
                     }
                     borderTiles = newBorderTiles;
                 } while (borderTiles.Count != 0);
-                tile.maxDistance = distance;
+                tile.MaxDistance = distance;
             }
         }
     }
