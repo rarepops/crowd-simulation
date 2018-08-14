@@ -115,7 +115,7 @@ public class Tile : MonoBehaviour
                         else
                         {
                             Gizmos.color = Color.magenta;
-                            Gizmos.DrawLine(pos + heightCubeVector / 10, pos + heightCubeVector / 10 + VectorField[i * Manager.Width + j] / 3.5f);
+                            Gizmos.DrawLine(pos + heightCubeVector / 10, pos + heightCubeVector / 10 + VectorField[i * Manager.Width + j] * scale / 3.5f);
                         }
                     }
                 }

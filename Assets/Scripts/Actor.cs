@@ -9,6 +9,7 @@ public class Actor : MonoBehaviour
 
     public Tile Target;
     public bool UseRaycast = true;
+    public bool RandomizeSpeed=false;
     [Range(0,1)]
     public float SpeedAngleAllow=0.8f;
     public float Speed=1;
@@ -38,6 +39,10 @@ public class Actor : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        if (RandomizeSpeed)
+        {
+            Speed = Manager.Scale * Random.Range(Speed * 0.9f, Speed * 1.1f);
+        }
     }
 
     private void OnEnable()
@@ -67,8 +72,13 @@ public class Actor : MonoBehaviour
 
         if (currentTile && Target)
         {
+            if (Target.DistanceField[Manager.Width * currentTile.zPos + currentTile.xPos] == -1)
+            {
+                Debug.Log("Tile unreachable!", this);
+                return;
+            }
             var currentTileDirection = Target.VectorField[Manager.Width * currentTile.zPos + currentTile.xPos].normalized;
-
+            Debug.Log(currentTileDirection);
             var Dot = Vector3.Dot(transform.forward, currentTileDirection);
 
             if (UseRaycast)
@@ -83,9 +93,9 @@ public class Actor : MonoBehaviour
                 Ray rayLeft = new Ray(rayLeftStart, (transform.forward * Mathf.Cos(angle) - transform.right * Mathf.Sin(angle)).normalized);
 
 
-                Debug.DrawRay(transform.position, rayMain.direction * MainVisionLength, Color.white * 0.45f);
-                Debug.DrawRay(rayRightStart, rayRight.direction * SideVisionLength, Color.cyan * 0.55f);
-                Debug.DrawRay(rayLeftStart, rayLeft.direction * SideVisionLength, Color.cyan * 0.55f);
+                Debug.DrawRay(transform.position, rayMain.direction * MainVisionLength, Color.cyan * 0.6f);
+                Debug.DrawRay(rayRightStart, rayRight.direction * SideVisionLength, Color.cyan * 0.6f);
+                Debug.DrawRay(rayLeftStart, rayLeft.direction * SideVisionLength, Color.cyan * 0.6f);
 
 
                 if (Physics.Raycast(rayMain, maxDistance: MainVisionLength, hitInfo: out mainRaycastHit))
@@ -140,11 +150,11 @@ public class Actor : MonoBehaviour
 
             transform.position += Velocity;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, towards, RotationAngleSpeed * Time.deltaTime);
-            Velocity *= 0.5f;
+            Velocity *= 0.5f / Manager.Scale;
         }
         else
         {
-            Debug.LogWarning("Where am I?");
+            Debug.Log("Where am I?", this);
         }
     }
 
@@ -153,7 +163,7 @@ public class Actor : MonoBehaviour
         Gizmos.color = Color.white;
         Gizmos.DrawLine(transform.position, transform.position + transform.forward * 4);
 
-        Gizmos.color = new Color(1,0.5f,0);
+        Gizmos.color = new Color(1, 0.5f, 0);
         Gizmos.DrawLine(transform.position + transform.up * 2, transform.position + transform.up * 2 + new Vector3(0, ((currentTimeUntilNextTile / timeUntilNextTile)), 0));
     }
 }

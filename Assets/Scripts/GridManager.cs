@@ -173,7 +173,7 @@ public class GridManager : MonoBehaviour
                     var VerticalDelta = 0;
                     int min = int.MaxValue - 1;
                     List<Direction> dir = new List<Direction>(2);
-                    for (int k = 0; k <4; ++k)
+                    for (int k = 0; k < 4; ++k)
                     {
                         var currNeighbor = currentTile.Neighbors[k];
                         if (currNeighbor != null && !currNeighbor.Obstacle)
@@ -216,6 +216,14 @@ public class GridManager : MonoBehaviour
                     else
                     {
                         HorizontalDelta = 0;
+                    }
+                    if (HorizontalDelta != 0 && VerticalDelta != 0)
+                    {
+                        Tile cornerCheck = TryGetTile(j - VerticalDelta, i - HorizontalDelta);
+                        if (cornerCheck && cornerCheck.Obstacle)
+                        {
+                            HorizontalDelta = 0;
+                        }
                     }
 
                     tile.VectorField[i * Width + j] = new Vector3(HorizontalDelta, 0, VerticalDelta);
