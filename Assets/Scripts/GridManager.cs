@@ -121,8 +121,8 @@ public class GridManager : MonoBehaviour
 
     public Tile GetTileFromLocalPosition(Vector3 pos)
     {
-        int posX = (int)((pos.x + (Centered ? (int)(Width * Scale / 2.0f) : 0)) / Scale);
-        int posZ = (int)((pos.z + (Centered ? (int)(Length * Scale / 2.0f) : 0)) / Scale);
+        int posX = (int)((pos.x + (Centered ? (Width * Scale / 2.0f) : 0)) / Scale);
+        int posZ = (int)((pos.z + (Centered ? (Length * Scale / 2.0f) : 0)) / Scale);
         posX = Mathf.Clamp(posX, 0, Width - 1);
         posZ = Mathf.Clamp(posZ, 0, Length - 1);
         return TryGetTile(posX, posZ);

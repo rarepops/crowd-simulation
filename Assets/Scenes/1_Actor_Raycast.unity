@@ -23939,6 +23939,7 @@ MonoBehaviour:
   Scale: 3
   RandomOccupiedTiles: 0
   Centered: 1
+  CornerCorrection: 1
   TileModel: {fileID: 1694996893475220, guid: ee1e660d43daf8c478526870e58622d7, type: 2}
   TileMatrix: 
   Tiles:
@@ -34311,7 +34312,7 @@ Prefab:
       objectReference: {fileID: 0}
     - target: {fileID: 4267738026696736, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 4267738026696736, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
       propertyPath: m_LocalPosition.z
@@ -34351,6 +34352,10 @@ Prefab:
         type: 2}
       propertyPath: UseRaycast
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4267738026696736, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}

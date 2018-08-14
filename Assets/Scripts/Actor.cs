@@ -11,7 +11,7 @@ public class Actor : MonoBehaviour
     public bool UseRaycast = true;
     public bool RandomizeSpeed=false;
     [Range(0,1)]
-    public float SpeedAngleAllow=0.8f;
+    public float SpeedAngleAllow=0.5f;
     public float Speed=1;
     public float RotationAngleSpeed=90;
 
@@ -35,6 +35,7 @@ public class Actor : MonoBehaviour
     Vector3 Velocity;
     Vector3 targetSpeed;
     Quaternion towards;
+    Vector3 lastGoodPosition;
 
     private void Awake()
     {
@@ -63,22 +64,40 @@ public class Actor : MonoBehaviour
         }
         Target.ComputeTile();
 
+        if (rb)
+        {
+            rb.velocity = Vector3.zero;
+        }
     }
 
     private void Update()
     {
         transform.position = Manager.ClampPosition(transform.position);
+
+        transform.localPosition = new Vector3(transform.localPosition.x, 0, transform.localPosition.z);
         currentTile = Manager.GetTileFromLocalPosition(transform.localPosition);
 
+        //Debug.Log(currentTile,this);
+        if (currentTile.Obstacle)
+        {
+            Debug.Log("I am inside an obstacle! Teleportin'!" + currentTile.name, this);
+            transform.position = lastGoodPosition;
+            return;
+        }
+        else
+        {
+            lastGoodPosition = transform.position;
+        }
         if (currentTile && Target)
         {
             if (Target.DistanceField[Manager.Width * currentTile.zPos + currentTile.xPos] == -1)
             {
                 Debug.Log("Tile unreachable!", this);
+                Target = Manager.GetRandomFreeTile();
+                Target.ComputeTile();
                 return;
             }
             var currentTileDirection = Target.VectorField[Manager.Width * currentTile.zPos + currentTile.xPos].normalized;
-            Debug.Log(currentTileDirection);
             var Dot = Vector3.Dot(transform.forward, currentTileDirection);
 
             if (UseRaycast)
@@ -111,7 +130,7 @@ public class Actor : MonoBehaviour
                     Debug.DrawLine(rayLeftStart, leftRaycastHit.point, Color.yellow);
                 }
                 var speedDampener = (mainRaycastHit.distance == 0 ? MainVisionLength : mainRaycastHit.distance) / MainVisionLength;
-                var turnDelta = rightRaycastHit.distance - leftRaycastHit.distance;
+                var turnDelta = ((leftRaycastHit.distance == 0 ? SideVisionLength : leftRaycastHit.distance) - (rightRaycastHit.distance == 0 ? SideVisionLength : rightRaycastHit.distance));
 
                 var sideVector = Vector3.Cross(currentTileDirection, transform.up).normalized * turnDelta;
                 towards = Quaternion.LookRotation(currentTileDirection + sideVector, Vector3.up);
