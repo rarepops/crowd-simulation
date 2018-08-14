@@ -9,9 +9,9 @@ public class GridManager : MonoBehaviour
     public int Length=8;
     [Range(1,128)]
     public int Width=8;
-
     [Range(0.1f,20f)]
     public float Scale=1;
+    public int RandomOccupiedTiles = 16;
     public bool Centered=true;
 
     public GameObject TileModel;
@@ -46,7 +46,7 @@ public class GridManager : MonoBehaviour
             }
         }
 
-        for (int i = 0; i < 15; ++i)
+        for (int i = 0; i < RandomOccupiedTiles; ++i)
         {
             Tiles[Random.Range(0, Length * Width)].Obstacle = true;
         }
@@ -167,38 +167,56 @@ public class GridManager : MonoBehaviour
             {
                 if (tile.DistanceField[i * Width + j] != -1 || tile.DistanceField[i * Width + j] != int.MaxValue)
                 {
-                    var UpNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Up];
-                    var RightNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Right];
-                    var DownNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Down];
-                    var LeftNeighbor = Tiles[i * Width + j].Neighbors[(int)Direction.Left];
+                    Tile currentTile = TryGetTile(j, i);
 
-                    int distanceUpNeighbor;
-                    int distanceRightNeighbor;
-                    int distanceDownNeighbor;
-                    int distanceLeftNeighbor;
+                    var HorizontalDelta = 0;
+                    var VerticalDelta = 0;
+                    int min = int.MaxValue - 1;
+                    List<Direction> dir = new List<Direction>(2);
+                    for (int k = 0; k <4; ++k)
+                    {
+                        var currNeighbor = currentTile.Neighbors[k];
+                        if (currNeighbor != null && !currNeighbor.Obstacle)
+                        {
+                            var currNeighborDistance = tile.DistanceField[currNeighbor.zPos * Width + currNeighbor.xPos];
+                            if (currNeighborDistance < min)
+                            {
+                                min = currNeighborDistance;
+                                dir.Clear();
+                                dir.Add((Direction)k);
+                            }
+                            else if (currNeighborDistance == min)
+                            {
+                                dir.Add((Direction)k);
+                            }
+                        }
+                    }
 
-                    if (!UpNeighbor || UpNeighbor.Obstacle)
-                        distanceUpNeighbor = tile.DistanceField[i * Width + j];
+                    if (dir.Contains(Direction.Up))
+                    {
+                        VerticalDelta = 1;
+                    }
+                    else if (dir.Contains(Direction.Down))
+                    {
+                        VerticalDelta = -1;
+                    }
                     else
-                        distanceUpNeighbor = tile.DistanceField[UpNeighbor.zPos * Width + UpNeighbor.xPos];
+                    {
+                        VerticalDelta = 0;
+                    }
 
-                    if (!RightNeighbor || RightNeighbor.Obstacle)
-                        distanceRightNeighbor = tile.DistanceField[i * Width + j];
+                    if (dir.Contains(Direction.Right))
+                    {
+                        HorizontalDelta = 1;
+                    }
+                    else if (dir.Contains(Direction.Left))
+                    {
+                        HorizontalDelta = -1;
+                    }
                     else
-                        distanceRightNeighbor = tile.DistanceField[RightNeighbor.zPos * Width + RightNeighbor.xPos];
-
-                    if (!DownNeighbor || DownNeighbor.Obstacle)
-                        distanceDownNeighbor = tile.DistanceField[i * Width + j];
-                    else
-                        distanceDownNeighbor = tile.DistanceField[DownNeighbor.zPos * Width + DownNeighbor.xPos];
-
-                    if (!LeftNeighbor || LeftNeighbor.Obstacle)
-                        distanceLeftNeighbor = tile.DistanceField[i * Width + j];
-                    else
-                        distanceLeftNeighbor = tile.DistanceField[LeftNeighbor.zPos * Width + LeftNeighbor.xPos];
-
-                    var HorizontalDelta = distanceLeftNeighbor - distanceRightNeighbor;
-                    var VerticalDelta = distanceDownNeighbor - distanceUpNeighbor;
+                    {
+                        HorizontalDelta = 0;
+                    }
 
                     tile.VectorField[i * Width + j] = new Vector3(HorizontalDelta, 0, VerticalDelta);
                 }
@@ -214,8 +232,8 @@ public class GridManager : MonoBehaviour
         {
             for (int j = 0; j < Width; ++j)
             {
-                //array += tile.DistanceField[i][j] + (tile.DistanceField[i][j] > 1000 ? "\t" : "\t\t\t");
-                //array += tile.VectorField[i][j] + "\t";
+                //array += tile.DistanceField[i * Manager.Width + j] + (tile.DistanceField[i * Manager.Width + j] > 1000 ? "\t" : "\t\t\t");
+                //array += tile.VectorField[i * Manager.Width + j] + "\t";
             }
             array += "\r\n";
         }

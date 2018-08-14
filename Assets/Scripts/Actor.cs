@@ -8,12 +8,32 @@ public class Actor : MonoBehaviour
     public GridManager Manager;
 
     public Tile Target;
+    public bool UseRaycast = true;
+    [Range(0,1)]
+    public float SpeedAngleAllow=0.8f;
     public float Speed=1;
-    public float Acceleration=1;
+    public float RotationAngleSpeed=90;
 
-    public Vector3 DirectionVector;
+    [Header("Vision")]
+    [Range(-90,90)]
+    public float VisionConeAngle = 20;
+    public float VisionConeSpread = 0;
+    public float SideVisionLength = 2;
+    public float MainVisionLength = 5;
 
     Rigidbody rb;
+
+    RaycastHit mainRaycastHit;
+    RaycastHit rightRaycastHit;
+    RaycastHit leftRaycastHit;
+
+    Tile currentTile;
+    float currentSpeed;
+    float timeUntilNextTile=3;
+    float currentTimeUntilNextTile;
+    Vector3 Velocity;
+    Vector3 targetSpeed;
+    Quaternion towards;
 
     private void Awake()
     {
@@ -43,14 +63,84 @@ public class Actor : MonoBehaviour
     private void Update()
     {
         transform.position = Manager.ClampPosition(transform.position);
-        Tile currentTile = Manager.GetTileFromLocalPosition(transform.localPosition);
+        currentTile = Manager.GetTileFromLocalPosition(transform.localPosition);
 
         if (currentTile && Target)
         {
             var currentTileDirection = Target.VectorField[Manager.Width * currentTile.zPos + currentTile.xPos].normalized;
-            Debug.Log(currentTileDirection);
-            Debug.Log(Mathf.Acos(currentTileDirection.x) + " " + Mathf.Asin(currentTileDirection.y));
-            transform.LookAt(transform.position + currentTileDirection,Vector3.up);
+
+            var Dot = Vector3.Dot(transform.forward, currentTileDirection);
+
+            if (UseRaycast)
+            {
+                Ray rayMain = new Ray(transform.position, transform.forward);
+
+                var angle = VisionConeAngle * Mathf.Deg2Rad;
+                var rayRightStart = transform.position + transform.right * VisionConeSpread;
+                var rayLeftStart = transform.position - transform.right * VisionConeSpread;
+
+                Ray rayRight = new Ray(rayRightStart, (transform.forward * Mathf.Cos(angle) + transform.right * Mathf.Sin(angle)).normalized);
+                Ray rayLeft = new Ray(rayLeftStart, (transform.forward * Mathf.Cos(angle) - transform.right * Mathf.Sin(angle)).normalized);
+
+
+                Debug.DrawRay(transform.position, rayMain.direction * MainVisionLength, Color.white * 0.45f);
+                Debug.DrawRay(rayRightStart, rayRight.direction * SideVisionLength, Color.cyan * 0.55f);
+                Debug.DrawRay(rayLeftStart, rayLeft.direction * SideVisionLength, Color.cyan * 0.55f);
+
+
+                if (Physics.Raycast(rayMain, maxDistance: MainVisionLength, hitInfo: out mainRaycastHit))
+                {
+                    Debug.DrawLine(transform.position, mainRaycastHit.point, Color.red);
+                }
+                if (Physics.Raycast(rayRight, maxDistance: SideVisionLength, hitInfo: out rightRaycastHit))
+                {
+                    Debug.DrawLine(rayRightStart, rightRaycastHit.point, Color.yellow);
+                }
+                if (Physics.Raycast(rayLeft, maxDistance: SideVisionLength, hitInfo: out leftRaycastHit))
+                {
+                    Debug.DrawLine(rayLeftStart, leftRaycastHit.point, Color.yellow);
+                }
+                var speedDampener = (mainRaycastHit.distance == 0 ? MainVisionLength : mainRaycastHit.distance) / MainVisionLength;
+                var turnDelta = rightRaycastHit.distance - leftRaycastHit.distance;
+
+                var sideVector = Vector3.Cross(currentTileDirection, transform.up).normalized * turnDelta;
+                towards = Quaternion.LookRotation(currentTileDirection + sideVector, Vector3.up);
+
+                Debug.DrawLine(transform.position + currentTileDirection * 4, transform.position + currentTileDirection * 4 + sideVector, Color.green);
+
+                targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Dot : 0) * speedDampener);
+                currentSpeed = targetSpeed.magnitude;
+            }
+            else
+            {
+                towards = Quaternion.LookRotation(currentTileDirection, Vector3.up);
+                targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Dot : 0));
+            }
+
+            if (currentTile == Target)
+            {
+                Debug.DrawRay(transform.position, transform.up * 2, Color.magenta);
+
+                towards = transform.rotation;
+                currentTimeUntilNextTile -= Time.deltaTime;
+                if (currentTimeUntilNextTile < 0)
+                {
+                    timeUntilNextTile = Random.Range(3f, 5f);
+                    Target = Manager.GetRandomFreeTile();
+                    Target.ComputeTile();
+                }
+            }
+            else
+            {
+                Debug.DrawRay(transform.position, currentTileDirection * 4, Color.magenta);
+
+                currentTimeUntilNextTile = timeUntilNextTile;
+                Velocity += targetSpeed * Time.deltaTime;
+            }
+
+            transform.position += Velocity;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, towards, RotationAngleSpeed * Time.deltaTime);
+            Velocity *= 0.5f;
         }
         else
         {
@@ -61,7 +151,9 @@ public class Actor : MonoBehaviour
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.white;
-        var heightVector = new Vector3(0, 0.5f, 0);
-        Gizmos.DrawLine(transform.position + heightVector, transform.position + transform.forward * 3 + heightVector);
+        Gizmos.DrawLine(transform.position, transform.position + transform.forward * 4);
+
+        Gizmos.color = new Color(1,0.5f,0);
+        Gizmos.DrawLine(transform.position + transform.up * 2, transform.position + transform.up * 2 + new Vector3(0, ((currentTimeUntilNextTile / timeUntilNextTile)), 0));
     }
 }

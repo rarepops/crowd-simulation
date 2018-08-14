@@ -3,17 +3,19 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-[CustomEditor(typeof(Tile))]
+[CustomEditor(typeof(Tile)),CanEditMultipleObjects]
 public class TileEditor : Editor
 {
     public override void  OnInspectorGUI()
     {
         DrawDefaultInspector();
 
-        Tile manager = (Tile)target;
         if (GUILayout.Button("Toggle Obstacle"))
         {
-            manager.ToggleBlock();
+            foreach (var tile in Selection.gameObjects)
+            {
+                tile.GetComponent<Tile>().ToggleBlock();
+            }
         }
     }
 }
