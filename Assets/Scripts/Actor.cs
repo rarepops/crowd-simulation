@@ -137,6 +137,7 @@ public class Actor : MonoBehaviour
 
                 Debug.DrawLine(transform.position + currentTileDirection * 4, transform.position + currentTileDirection * 4 + sideVector, Color.green);
 
+                var dotTowards = Vector3.Dot(transform.forward, towards.eulerAngles);
                 targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Dot : 0) * speedDampener);
                 currentSpeed = targetSpeed.magnitude;
             }
@@ -144,6 +145,7 @@ public class Actor : MonoBehaviour
             {
                 towards = Quaternion.LookRotation(currentTileDirection, Vector3.up);
                 targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Dot : 0));
+                currentSpeed = targetSpeed.magnitude;
             }
 
             if (currentTile == Target)
@@ -158,18 +160,24 @@ public class Actor : MonoBehaviour
                     Target = Manager.GetRandomFreeTile();
                     Target.ComputeTile();
                 }
+                Velocity *= 0.9f;
             }
             else
             {
                 Debug.DrawRay(transform.position, currentTileDirection * 4, Color.magenta);
 
                 currentTimeUntilNextTile = timeUntilNextTile;
-                Velocity += targetSpeed * Time.deltaTime;
             }
-
-            transform.position += Velocity;
+            if (currentSpeed == 0)
+            {
+                Velocity *= 0.97f;
+            }
+            else
+            {
+                Velocity = targetSpeed;
+            }
+            transform.position += Velocity * Time.deltaTime;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, towards, RotationAngleSpeed * Time.deltaTime);
-            Velocity *= 0.5f / Manager.Scale;
         }
         else
         {

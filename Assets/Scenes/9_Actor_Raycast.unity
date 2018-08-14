@@ -5982,6 +5982,11 @@ Prefab:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -13136,6 +13141,11 @@ Prefab:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -15288,6 +15298,11 @@ Prefab:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -16128,6 +16143,11 @@ Prefab:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -16216,6 +16236,11 @@ Prefab:
     - target: {fileID: 4267738026696736, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
@@ -31396,6 +31421,11 @@ Prefab:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -33721,6 +33751,11 @@ Prefab:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -35381,6 +35416,11 @@ Prefab:
     - target: {fileID: 4267738026696736, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}

@@ -5978,6 +5978,11 @@ Prefab:
       propertyPath: m_Time
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -13128,6 +13133,11 @@ Prefab:
       propertyPath: m_Time
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -15276,6 +15286,11 @@ Prefab:
       propertyPath: m_Time
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -16112,6 +16127,11 @@ Prefab:
       propertyPath: m_Time
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -16196,6 +16216,11 @@ Prefab:
         type: 2}
       propertyPath: m_Time
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
@@ -24364,6 +24389,7 @@ MonoBehaviour:
   Scale: 3
   RandomOccupiedTiles: 0
   Centered: 1
+  CornerCorrection: 1
   TileModel: {fileID: 1694996893475220, guid: ee1e660d43daf8c478526870e58622d7, type: 2}
   TileMatrix: 
   Tiles:
@@ -31371,6 +31397,11 @@ Prefab:
       propertyPath: m_Time
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -33692,6 +33723,11 @@ Prefab:
       propertyPath: m_Time
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0
@@ -35344,6 +35380,11 @@ Prefab:
         type: 2}
       propertyPath: m_Time
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 114699640008733044, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: SpeedAngleAllow
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
