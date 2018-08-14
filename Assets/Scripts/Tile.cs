@@ -109,13 +109,13 @@ public class Tile : MonoBehaviour
                         var increment = distanceHeightIncrement * DistanceField[i * Manager.Width + j];
                         if (GizmoType == TileGizmo.DistanceField)
                         {
-                            Gizmos.color = new Color(0, 0.5f - increment / 0.5f, 1 - increment);
-                            Gizmos.DrawCube(pos + new Vector3(0, 1.0f - increment, 0), distanceHeightIncrementVector);
+                            Gizmos.color = new Color(0, 0.6f - increment / 0.6f, 1 - increment);
+                            Gizmos.DrawCube(pos + new Vector3(0, scale - increment, 0), distanceHeightIncrementVector);
                         }
                         else
                         {
-                            Gizmos.color = Color.magenta;
-                            Gizmos.DrawLine(pos + heightCubeVector / 10, pos + heightCubeVector / 10 + VectorField[i * Manager.Width + j] * scale / 3.5f);
+                            Gizmos.color = new Color(0.33f,0.66f,1);
+                            Gizmos.DrawLine(pos + heightCubeVector / 10, pos + heightCubeVector / 10 + VectorField[i * Manager.Width + j] * scale / 2f);
                         }
                     }
                 }

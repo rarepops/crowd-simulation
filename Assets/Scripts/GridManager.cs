@@ -14,6 +14,7 @@ public class GridManager : MonoBehaviour
     public int RandomOccupiedTiles = 16;
     public bool Centered=true;
 
+    public bool CornerCorrection = true;
     public GameObject TileModel;
     public int[] TileMatrix;
     public Tile[] Tiles;
@@ -217,12 +218,17 @@ public class GridManager : MonoBehaviour
                     {
                         HorizontalDelta = 0;
                     }
-                    if (HorizontalDelta != 0 && VerticalDelta != 0)
+
+                    if (CornerCorrection)
                     {
-                        Tile cornerCheck = TryGetTile(j - VerticalDelta, i - HorizontalDelta);
-                        if (cornerCheck && cornerCheck.Obstacle)
+                        if (HorizontalDelta != 0 && VerticalDelta != 0)
                         {
-                            HorizontalDelta = 0;
+                            Tile cornerCheckA = TryGetTile(j + VerticalDelta, i + HorizontalDelta);
+                            Tile cornerCheckB = TryGetTile(j - VerticalDelta, i - HorizontalDelta);
+                            if (cornerCheckA && cornerCheckA.Obstacle || cornerCheckB && cornerCheckB.Obstacle)
+                            {
+                                HorizontalDelta = 0;
+                            }
                         }
                     }
 
