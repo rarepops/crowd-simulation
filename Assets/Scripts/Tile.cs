@@ -84,7 +84,7 @@ public class Tile : MonoBehaviour
             Vector3 heightCubeVector = new Vector3(0, scale / 2, 0);
             Vector3 planeVector = new Vector3(scale, 0.001f, scale);
             float distanceHeightIncrement = 1.0f / MaxDistance;
-            Vector3 distanceHeightIncrementVector = new Vector3(scale, distanceHeightIncrement, scale);
+            Vector3 distanceHeightIncrementVector = new Vector3(scale, distanceHeightIncrement*scale, scale);
 
             for (int i = 0; i < Manager.Length; ++i)
             {
@@ -110,7 +110,7 @@ public class Tile : MonoBehaviour
                         if (GizmoType == TileGizmo.DistanceField)
                         {
                             Gizmos.color = new Color(0, 0.6f - increment / 0.6f, 1 - increment);
-                            Gizmos.DrawCube(pos + new Vector3(0, scale - increment, 0), distanceHeightIncrementVector);
+                            Gizmos.DrawCube(pos + new Vector3(0, scale - increment*scale, 0), distanceHeightIncrementVector);
                         }
                         else
                         {

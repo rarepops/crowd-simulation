@@ -10098,11 +10098,11 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
+  near clip plane: 0.1
+  far clip plane: 200
   field of view: 60
-  orthographic: 0
-  orthographic size: 5
+  orthographic: 1
+  orthographic size: 20
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -10124,13 +10124,13 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInternal: {fileID: 0}
   m_GameObject: {fileID: 534669902}
-  m_LocalRotation: {x: 0.2840153, y: 0, z: 0, w: 0.95881975}
-  m_LocalPosition: {x: 0, y: 29.7, z: -64}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 20, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 0
-  m_LocalEulerAnglesHint: {x: 33, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!1 &538613920
 GameObject:
   m_ObjectHideFlags: 0
@@ -23939,6 +23939,7 @@ MonoBehaviour:
   Scale: 3
   RandomOccupiedTiles: 0
   Centered: 1
+  CornerCorrection: 1
   TileModel: {fileID: 1694996893475220, guid: ee1e660d43daf8c478526870e58622d7, type: 2}
   TileMatrix: 
   Tiles:
@@ -34347,6 +34348,11 @@ Prefab:
       propertyPath: Target
       value: 
       objectReference: {fileID: 664210882}
+    - target: {fileID: 96377312128162812, guid: abc8c621b4855ee498b1870f2efd1aa5,
+        type: 2}
+      propertyPath: m_Time
+      value: 15
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc8c621b4855ee498b1870f2efd1aa5, type: 2}
   m_IsPrefabAsset: 0

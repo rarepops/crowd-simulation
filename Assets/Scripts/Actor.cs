@@ -29,7 +29,7 @@ public class Actor : MonoBehaviour
     RaycastHit leftRaycastHit;
 
     Tile currentTile;
-    float currentSpeed;
+    public float currentSpeed;
     float timeUntilNextTile=3;
     float currentTimeUntilNextTile;
     Vector3 Velocity;
@@ -40,10 +40,6 @@ public class Actor : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        if (RandomizeSpeed)
-        {
-            Speed = Manager.Scale * Random.Range(Speed * 0.9f, Speed * 1.1f);
-        }
     }
 
     private void OnEnable()
@@ -58,7 +54,7 @@ public class Actor : MonoBehaviour
 
     private void Start()
     {
-        if (!Target)
+        if (!Target || Target.Obstacle)
         {
             Target = Manager.GetRandomFreeTile();
         }
@@ -67,6 +63,11 @@ public class Actor : MonoBehaviour
         if (rb)
         {
             rb.velocity = Vector3.zero;
+        }
+
+        if (RandomizeSpeed)
+        {
+            Speed = Random.Range(Speed * 0.9f, Speed * 1.1f);
         }
     }
 
@@ -130,21 +131,22 @@ public class Actor : MonoBehaviour
                     Debug.DrawLine(rayLeftStart, leftRaycastHit.point, Color.yellow);
                 }
                 var speedDampener = (mainRaycastHit.distance == 0 ? MainVisionLength : mainRaycastHit.distance) / MainVisionLength;
+
                 var turnDelta = ((leftRaycastHit.distance == 0 ? SideVisionLength : leftRaycastHit.distance) - (rightRaycastHit.distance == 0 ? SideVisionLength : rightRaycastHit.distance));
 
                 var sideVector = Vector3.Cross(currentTileDirection, transform.up).normalized * turnDelta;
-                towards = Quaternion.LookRotation(currentTileDirection + sideVector, Vector3.up);
+                towards = Quaternion.LookRotation(currentTileDirection + (Dot > 0 ? sideVector : Vector3.zero), Vector3.up);
 
                 Debug.DrawLine(transform.position + currentTileDirection * 4, transform.position + currentTileDirection * 4 + sideVector, Color.green);
 
                 var dotTowards = Vector3.Dot(transform.forward, towards.eulerAngles);
-                targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Dot : 0) * speedDampener);
+                targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Mathf.Sqrt(Dot * Dot) : 0) * speedDampener);
                 currentSpeed = targetSpeed.magnitude;
             }
             else
             {
                 towards = Quaternion.LookRotation(currentTileDirection, Vector3.up);
-                targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Dot : 0));
+                targetSpeed = transform.forward * (Speed * (Dot > SpeedAngleAllow ? Mathf.Sqrt(Dot * Dot) : 0));
                 currentSpeed = targetSpeed.magnitude;
             }
 
@@ -160,7 +162,6 @@ public class Actor : MonoBehaviour
                     Target = Manager.GetRandomFreeTile();
                     Target.ComputeTile();
                 }
-                Velocity *= 0.9f;
             }
             else
             {
@@ -170,7 +171,7 @@ public class Actor : MonoBehaviour
             }
             if (currentSpeed == 0)
             {
-                Velocity *= 0.97f;
+                Velocity *= 0.9f;
             }
             else
             {

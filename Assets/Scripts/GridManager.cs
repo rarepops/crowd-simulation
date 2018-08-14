@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [ExecuteInEditMode]
 public class GridManager : MonoBehaviour
@@ -26,6 +27,10 @@ public class GridManager : MonoBehaviour
     void Update()
     {
         transform.localScale = Vector3.one * Scale / 2;
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            SceneManager.LoadScene("Menu");
+        }
     }
 
     public void InitializeTiles()
